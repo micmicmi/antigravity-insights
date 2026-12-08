@@ -21,11 +21,14 @@ Unlike Claude Code's `~/.claude/projects/` insights tools, this skill reads Anti
 Run the bundled Python analyzer script (`scripts/analyze_insights.py` relative to this skill directory):
 
 ```powershell
-# Full summary across all Antigravity conversations
+# Full summary across ALL history + per-project & work-style profile
 python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py"
 
-# Filter to the last 7 days and export an HTML dashboard
-python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py" --days 7 --html ".\antigravity_insights.html"
+# Filter by project name and export an HTML dashboard
+python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py" --project "Trading floor" --html ".\antigravity_insights.html"
+
+# Optional time window (e.g. last 30 days)
+python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py" --days 30
 
 # Analyze a specific conversation ID as JSON
 python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py" --conversation "<conversation-id>" --json

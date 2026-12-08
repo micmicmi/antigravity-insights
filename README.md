@@ -11,6 +11,8 @@ Extracts session analytics, token & cache efficiency, model distribution, tool u
 - **Activity Overview:** Total conversations, explicit user prompts, model turns, and friction/error events.
 - **Token & Cache Efficiency:** Uncached input tokens, `cache_read_tokens`, cache hit rate (`%`), and output tokens.
 - **Model Breakdown:** Turns and token volume per model (e.g., `gemini-4-hydrogen-high`, `medium`, `flash`).
+- **Full-History & Per-Project Breakdown:** Scans all local conversations by default (no 7-day cap) and groups sessions, tokens, autonomy, and verification rates by detected project (`--project <name>`).
+- **Work-Style Profiling:** Computes Autonomy Ratio (`turns/prompt`), Read/Edit Ratio, Implementation Verification Rate, Structured Planning Rate, Peak Hours, and Session Depth distribution.
 - **Tool Usage & Friction Detection:** Top called tools, recurring error snippets, and consecutive error streaks.
 - **Wasteful Practice Detection:** Flags redundant file reads (`>=3x` without edits), heavy-model usage on trivial turns, and low cache-hit sessions (`<75%`).
 - **Efficiency Recommendations:** Concrete, data-driven action items in CLI, JSON, and HTML outputs.
@@ -38,11 +40,14 @@ Or into any project's `.agents/skills/antigravity-insights/`.
 ## Usage
 
 ```bash
-# Full summary across all Antigravity conversations
+# Full summary across ALL history + per-project breakdown & work-style profile
 python scripts/analyze_insights.py
 
-# Filter to the last 7 days and export an HTML dashboard
-python scripts/analyze_insights.py --days 7 --html ./antigravity_insights.html
+# Filter by project and export an HTML dashboard
+python scripts/analyze_insights.py --project "Trading floor" --html ./antigravity_insights.html
+
+# Optional time window (e.g. last 30 days)
+python scripts/analyze_insights.py --days 30
 
 # Inspect a single conversation as JSON
 python scripts/analyze_insights.py --conversation "<conversation-id>" --json
