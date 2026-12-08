@@ -11,7 +11,9 @@ Extracts session analytics, token & cache efficiency, model distribution, tool u
 - **Activity Overview:** Total conversations, explicit user prompts, model turns, and friction/error events.
 - **Token & Cache Efficiency:** Uncached input tokens, `cache_read_tokens`, cache hit rate (`%`), and output tokens.
 - **Model Breakdown:** Turns and token volume per model (e.g., `gemini-4-hydrogen-high`, `medium`, `flash`).
-- **Tool Usage & Friction Detection:** Top called tools and recurring error / `exit code 1` snippets.
+- **Tool Usage & Friction Detection:** Top called tools, recurring error snippets, and consecutive error streaks.
+- **Wasteful Practice Detection:** Flags redundant file reads (`>=3x` without edits), heavy-model usage on trivial turns, and low cache-hit sessions (`<75%`).
+- **Efficiency Recommendations:** Concrete, data-driven action items in CLI, JSON, and HTML outputs.
 - **Cross-Session Search (`--query`):** Search past prompts and outputs across all local Antigravity sessions.
 - **HTML Dashboard Export (`--html`):** Self-contained dark-mode report.
 
@@ -21,7 +23,7 @@ Extracts session analytics, token & cache efficiency, model distribution, tool u
 
 ### Option 1: Skills CLI (`npx skills`)
 ```bash
-npx skills add <your-github-username>/antigravity-insights -g -y
+npx skills add micmicmi/antigravity-insights -g -y
 ```
 
 ### Option 2: Manual Install
