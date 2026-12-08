@@ -1,8 +1,6 @@
 # antigravity-insights
 
-An open **Agent Skill** and local Python CLI analyzer for **Google Antigravity** conversation transcripts (`~/.gemini/antigravity/brain/*/.system_generated/logs/transcript.jsonl`).
-
-Extracts session analytics, token & cache efficiency, model distribution, tool usage, recurring errors/friction patterns, cross-session keyword search, and an optional standalone HTML dashboard — with zero external dependencies (Python 3.10+ standard library only).
+A powerful local-first utility designed to unlock the hidden value in your **Google Antigravity** development history by automatically processing full-history and project-specific conversation logs (`~/.gemini/antigravity/brain/*/.system_generated/logs/transcript.jsonl`). Using fast cross-session search and deterministic analytics, it helps developers retrieve past solutions and decisions while generating automated reports on tool usage, file hotspots (redundant reads), token & cache efficiency, work-style profiles, and recurring error patterns. Whether you want to visualize your progress via the self-contained HTML dashboard or export structured JSON trends for reporting, this skill transforms raw Antigravity transcripts into actionable workflow intelligence — with zero external dependencies (Python 3.10+ standard library only).
 
 ---
 

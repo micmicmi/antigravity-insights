@@ -5,10 +5,10 @@ description: Analyze local Antigravity conversation transcripts (`brain/*/.syste
 
 # Antigravity Insights
 
-Analyze, search, and summarize local Antigravity conversation history stored in:
+A local-first utility designed to unlock the hidden value in your **Google Antigravity** development history by automatically processing full-history and project-specific conversation logs stored in:
 `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`
 
-Unlike Claude Code's `~/.claude/projects/` insights tools, this skill reads Antigravity's native `transcript.jsonl` schema (`USER_INPUT`, `PLANNER_RESPONSE`, `input_tokens`, `cache_read_tokens`, `output_tokens`, `tool_calls`, and `GENERIC` tool outputs).
+Using fast cross-session search (`--query`) and deterministic analytics, it helps retrieve past solutions while generating automated reports on tool usage, file hotspots (redundant reads), token & cache efficiency, work-style profiles, and recurring error patterns — with CLI, structured JSON (`--json`), and self-contained HTML dashboard (`--html`) outputs and zero external dependencies.
 
 ## When to Use This Skill
 
