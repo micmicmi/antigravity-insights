@@ -1,0 +1,43 @@
+---
+name: antigravity-insights
+description: Analyze local Antigravity conversation transcripts (`brain/*/.system_generated/logs/transcript.jsonl`) for token/cache efficiency, model distribution, tool usage, recurring friction/errors, and cross-session keyword search, with optional HTML dashboard export. Use when the user asks for session insights, conversation analytics, friction analysis, or searching past Antigravity work.
+---
+
+# Antigravity Insights
+
+Analyze, search, and summarize local Antigravity conversation history stored in:
+`~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`
+
+Unlike Claude Code's `~/.claude/projects/` insights tools, this skill reads Antigravity's native `transcript.jsonl` schema (`USER_INPUT`, `PLANNER_RESPONSE`, `input_tokens`, `cache_read_tokens`, `output_tokens`, `tool_calls`, and `GENERIC` tool outputs).
+
+## When to Use This Skill
+
+- User asks for **"insights"**, **"session summary"**, **"productivity / tool usage analytics"**, or **"friction / recurring errors"** across Antigravity conversations.
+- User wants to **search past Antigravity conversations** for a topic, bug, or command (`--query`).
+- User wants an **HTML report** summarizing token usage, cache hit rates, models used, and active conversations.
+
+## How to Run
+
+Run the bundled Python analyzer script (`scripts/analyze_insights.py` relative to this skill directory):
+
+```powershell
+# Full summary across all Antigravity conversations
+python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py"
+
+# Filter to the last 7 days and export an HTML dashboard
+python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py" --days 7 --html ".\antigravity_insights.html"
+
+# Analyze a specific conversation ID as JSON
+python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py" --conversation "<conversation-id>" --json
+
+# Search past conversations by keyword
+python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py" --query "orb-vwap-5m-v3"
+```
+
+## What It Reports
+
+1. **Activity Overview:** Conversations count, explicit user prompts, model turns, and friction/error events.
+2. **Token & Cache Efficiency:** Uncached input tokens, `cache_read_tokens`, cache hit percentage, and output tokens.
+3. **Model Breakdown:** Turns and token volume per model (e.g., `gemini-4-hydrogen-high`, `medium`, `flash`).
+4. **Tool Usage & Friction:** Most-called tools and recurring error/exit-code-1 snippets.
+5. **Cross-Session Search (`--query`):** Matching conversation IDs, step indices, timestamps, and snippets (use `transcript_full.jsonl` when inspecting truncated fields).

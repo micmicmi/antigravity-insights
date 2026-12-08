@@ -1,0 +1,67 @@
+# antigravity-insights
+
+An open **Agent Skill** and local Python CLI analyzer for **Google Antigravity** conversation transcripts (`~/.gemini/antigravity/brain/*/.system_generated/logs/transcript.jsonl`).
+
+Extracts session analytics, token & cache efficiency, model distribution, tool usage, recurring errors/friction patterns, cross-session keyword search, and an optional standalone HTML dashboard — with zero external dependencies (Python 3.10+ standard library only).
+
+---
+
+## Features
+
+- **Activity Overview:** Total conversations, explicit user prompts, model turns, and friction/error events.
+- **Token & Cache Efficiency:** Uncached input tokens, `cache_read_tokens`, cache hit rate (`%`), and output tokens.
+- **Model Breakdown:** Turns and token volume per model (e.g., `gemini-4-hydrogen-high`, `medium`, `flash`).
+- **Tool Usage & Friction Detection:** Top called tools and recurring error / `exit code 1` snippets.
+- **Cross-Session Search (`--query`):** Search past prompts and outputs across all local Antigravity sessions.
+- **HTML Dashboard Export (`--html`):** Self-contained dark-mode report.
+
+---
+
+## Installation
+
+### Option 1: Skills CLI (`npx skills`)
+```bash
+npx skills add <your-github-username>/antigravity-insights -g -y
+```
+
+### Option 2: Manual Install
+Copy this folder into your global Antigravity skills directory:
+- **Windows:** `C:\Users\<USER>\.agents\skills\antigravity-insights\`
+- **macOS / Linux:** `~/.agents/skills/antigravity-insights/`
+
+Or into any project's `.agents/skills/antigravity-insights/`.
+
+---
+
+## Usage
+
+```bash
+# Full summary across all Antigravity conversations
+python scripts/analyze_insights.py
+
+# Filter to the last 7 days and export an HTML dashboard
+python scripts/analyze_insights.py --days 7 --html ./antigravity_insights.html
+
+# Inspect a single conversation as JSON
+python scripts/analyze_insights.py --conversation "<conversation-id>" --json
+
+# Search past conversations by keyword
+python scripts/analyze_insights.py --query "orb-vwap-5m-v3"
+```
+
+---
+
+## Repository Structure
+
+```text
+antigravity-insights/
+├── SKILL.md                      # Agent Skill definition (Agent Skills standard)
+├── scripts/
+│   └── analyze_insights.py       # Zero-dependency Python transcript analyzer
+├── README.md
+└── .gitignore
+```
+
+## License
+
+MIT
