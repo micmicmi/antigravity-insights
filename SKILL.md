@@ -1,46 +1,26 @@
 ---
 name: antigravity-insights
-description: Analyze local Antigravity conversation transcripts (`brain/*/.system_generated/logs/transcript.jsonl`) for token/cache efficiency, model distribution, tool usage, recurring friction/errors, and cross-session keyword search, with optional HTML dashboard export. Use when the user asks for session insights, conversation analytics, friction analysis, or searching past Antigravity work.
+description: RAG-powered semantic search, vector embeddings, file hotspots, work-style profiling, per-project analytics, activity trends export, and an interactive local web dashboard for Google Antigravity conversation transcripts (`brain/*/.system_generated/logs/transcript.jsonl`). Use when the user asks for session insights, semantic search over past solutions, file hotspots, work-style analysis, or launching the insights dashboard.
 ---
 
 # Antigravity Insights
 
-A local-first utility designed to unlock the hidden value in your **Google Antigravity** development history by automatically processing full-history and project-specific conversation logs stored in:
-`~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`
+A powerful local-first utility designed to unlock the hidden value in your **Google Antigravity** development history by automatically processing full-history and project-specific conversation logs (`~/.gemini/antigravity/brain/*/.system_generated/logs/transcript.jsonl`).
 
-Using fast cross-session search (`--query`) and deterministic analytics, it helps retrieve past solutions while generating automated reports on tool usage, file hotspots (redundant reads), token & cache efficiency, work-style profiles, and recurring error patterns — with CLI, structured JSON (`--json`), and self-contained HTML dashboard (`--html`) outputs and zero external dependencies.
+By leveraging **RAG-powered semantic search and dense vector embeddings** (`sentence-transformers` when installed, or `scikit-learn` TF-IDF + TruncatedSVD LSA dense vectors in NumPy), it allows developers to find past solutions by meaning rather than just exact keywords, while generating automated reports on tool usage, **file hotspots**, **work-style profiles**, wasteful patterns, and **activity trends** — viewable in the **interactive local web dashboard** (`FastAPI` + Chart.js) or exported as JSON/CSV/HTML.
 
-## When to Use This Skill
-
-- User asks for **"insights"**, **"session summary"**, **"productivity / tool usage analytics"**, or **"friction / recurring errors"** across Antigravity conversations.
-- User wants to **search past Antigravity conversations** for a topic, bug, or command (`--query`).
-- User wants an **HTML report** summarizing token usage, cache hit rates, models used, and active conversations.
-
-## How to Run
-
-Run the bundled Python analyzer script (`scripts/analyze_insights.py` relative to this skill directory):
+## Commands
 
 ```powershell
-# Full summary across ALL history + per-project & work-style profile
+# 1. Full-history + per-project analytics, file hotspots & work-style profile
 python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py"
 
-# Filter by project name and export an HTML dashboard
-python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py" --project "Trading floor" --html ".\antigravity_insights.html"
+# 2. RAG Semantic Search by meaning (builds/uses persistent vector index)
+python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\semantic_rag.py" "how we fixed TWS quote timeout"
 
-# Optional time window (e.g. last 30 days)
-python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py" --days 30
+# 3. Project-scoped analysis + CSV activity trends export + standalone HTML
+python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py" --project "Trading floor" --export-csv .\trends.csv --html .\insights.html
 
-# Analyze a specific conversation ID as JSON
-python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py" --conversation "<conversation-id>" --json
-
-# Search past conversations by keyword
-python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\analyze_insights.py" --query "orb-vwap-5m-v3"
+# 4. Launch the interactive local Web Dashboard (live RAG search + charts)
+python "C:\Users\מיכל\.agents\skills\antigravity-insights\scripts\dashboard_server.py" --port 8765
 ```
-
-## What It Reports
-
-1. **Activity Overview:** Conversations count, explicit user prompts, model turns, and friction/error events.
-2. **Token & Cache Efficiency:** Uncached input tokens, `cache_read_tokens`, cache hit percentage, and output tokens.
-3. **Model Breakdown:** Turns and token volume per model (e.g., `gemini-4-hydrogen-high`, `medium`, `flash`).
-4. **Tool Usage & Friction:** Most-called tools and recurring error/exit-code-1 snippets.
-5. **Cross-Session Search (`--query`):** Matching conversation IDs, step indices, timestamps, and snippets (use `transcript_full.jsonl` when inspecting truncated fields).

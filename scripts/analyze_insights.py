@@ -86,9 +86,15 @@ def infer_project_from_paths(paths: List[str], fallback_text: str = "") -> str:
             ):
                 idx += 1
             proj = parts[idx]
-            # Clean trailing PowerShell/arg fragments
+            # Clean trailing PowerShell/arg fragments or literal escape artifacts
             proj = re.split(r"[;,\s]{2,}|\\", proj)[0].strip()
-            if proj and not proj.startswith(".") and "." not in proj[-5:]:
+            if (
+                proj
+                and len(proj) >= 3
+                and not proj.startswith(".")
+                and "%" not in proj
+                and "." not in proj[-5:]
+            ):
                 candidates[proj] += 1
 
     if candidates:
@@ -208,6 +214,9 @@ def analyze_transcripts(
 
     # Per-project aggregator
     proj_stats: Dict[str, Dict[str, Any]] = {}
+    # File hotspots & daily activity trends
+    file_hotspots_map: Dict[str, Dict[str, Any]] = {}
+    daily_trends: Dict[str, Dict[str, int]] = {}
 
     for path in files:
         conv_id = path.parents[2].name
@@ -240,6 +249,8 @@ def analyze_transcripts(
 
         reads_since_edit: Counter[str] = Counter()
         max_reads_without_edit: Counter[str] = Counter()
+        conv_file_ops: Dict[str, Counter[str]] = defaultdict(Counter)
+        conv_daily: Dict[str, Counter[str]] = defaultdict(Counter)
         consecutive_errors = 0
 
         try:
@@ -269,6 +280,8 @@ def analyze_transcripts(
 
                     if rec_type == "USER_INPUT" and source == "USER_EXPLICIT":
                         conv_prompts += 1
+                        if dt:
+                            conv_daily[dt.astimezone().date().isoformat()]["prompts"] += 1
                         clean_q = content.replace("<USER_REQUEST>", "").replace("</USER_REQUEST>", "").strip()
                         conv_prompt_chars += len(clean_q)
                         if "/compact" in clean_q.lower():
@@ -289,6 +302,10 @@ def analyze_transcripts(
                         conv_in += in_t
                         conv_cache += ca_t
                         conv_out += out_t
+                        if dt:
+                            day_k = dt.astimezone().date().isoformat()
+                            conv_daily[day_k]["turns"] += 1
+                            conv_daily[day_k]["output_tokens"] += out_t
                         conv_models[model] += 1
                         model_tokens[model]["input"] += in_t
                         model_tokens[model]["cache_read"] += ca_t
@@ -317,11 +334,13 @@ def analyze_transcripts(
                                     touched_paths.append(fpath)
                                     if tname == "read_file":
                                         conv_reads += 1
+                                        conv_file_ops[fpath]["reads"] += 1
                                         reads_since_edit[fpath] += 1
                                         if reads_since_edit[fpath] > max_reads_without_edit[fpath]:
                                             max_reads_without_edit[fpath] = reads_since_edit[fpath]
                                     elif tname in ("edit_file", "write_file"):
                                         conv_edits += 1
+                                        conv_file_ops[fpath]["edits"] += 1
                                         reads_since_edit[fpath] = 0
 
                     is_err = status not in ("DONE", "RUNNING", "") or (
@@ -361,6 +380,20 @@ def analyze_transcripts(
         project = infer_project_from_paths(touched_paths, fallback_text=prompt_text_sample)
         if proj_filter_lower and proj_filter_lower not in project.lower():
             continue
+
+        # Commit file hotspots & daily trends
+        for fpath, ops in conv_file_ops.items():
+            fh_rec = file_hotspots_map.setdefault(
+                fpath, {"path": fpath, "name": Path(fpath).name, "project": project, "reads": 0, "edits": 0, "sessions": 0}
+            )
+            fh_rec["reads"] += ops["reads"]
+            fh_rec["edits"] += ops["edits"]
+            fh_rec["sessions"] += 1
+        for day_k, dops in conv_daily.items():
+            dt_rec = daily_trends.setdefault(day_k, {"date": day_k, "prompts": 0, "turns": 0, "output_tokens": 0})
+            dt_rec["prompts"] += dops["prompts"]
+            dt_rec["turns"] += dops["turns"]
+            dt_rec["output_tokens"] += dops["output_tokens"]
 
         # Commit conversation into global & project totals
         total_prompts += conv_prompts
@@ -545,6 +578,16 @@ def analyze_transcripts(
         verified_sessions=verified_sessions,
     )
 
+    file_hotspots = sorted(
+        [
+            dict(rec, hotspot_score=rec["reads"] + rec["edits"] * 2)
+            for rec in file_hotspots_map.values()
+        ],
+        key=lambda r: r["hotspot_score"],
+        reverse=True,
+    )[:25]
+    activity_trends = [daily_trends[k] for k in sorted(daily_trends.keys())]
+
     return {
         "brain_root": str(brain_root),
         "days_filter": days,
@@ -565,6 +608,8 @@ def analyze_transcripts(
         },
         "work_style": work_style,
         "projects": projects_summary,
+        "file_hotspots": file_hotspots,
+        "activity_trends": activity_trends,
         "models": {
             m: {
                 "turns": model_counts[m],
@@ -665,6 +710,8 @@ def main() -> None:
     parser.add_argument("--project", type=str, default=None, help="Filter to conversations matching a project name.")
     parser.add_argument("--conversation", type=str, default=None, help="Filter to a single conversation ID.")
     parser.add_argument("--query", type=str, default=None, help="Search transcript contents by keyword.")
+    parser.add_argument("--semantic", type=str, default=None, help="RAG vector semantic search by meaning.")
+    parser.add_argument("--export-csv", type=Path, default=None, help="Export daily activity trends to CSV.")
     parser.add_argument("--html", type=Path, default=None, help="Optional HTML dashboard output path.")
     parser.add_argument("--json", action="store_true", help="Print full JSON output.")
     args = parser.parse_args()
@@ -676,6 +723,20 @@ def main() -> None:
         project_filter=args.project,
         query=args.query,
     )
+    if args.export_csv:
+        import csv
+        args.export_csv.parent.mkdir(parents=True, exist_ok=True)
+        with args.export_csv.open("w", newline="", encoding="utf-8") as fh:
+            writer = csv.DictWriter(fh, fieldnames=["date", "prompts", "turns", "output_tokens"])
+            writer.writeheader()
+            writer.writerows(report["activity_trends"])
+
+    if args.semantic:
+        from semantic_rag import LocalVectorRAG
+        rag = LocalVectorRAG()
+        rag.load(brain_root=args.brain_root)
+        report["semantic_hits"] = rag.search(args.semantic, top_k=8, project_filter=args.project)
+
     if args.html:
         render_html(report, args.html)
 
@@ -732,6 +793,14 @@ def main() -> None:
     print("\nEfficiency Recommendations:")
     for rec in report["recommendations"]:
         print(f"  * {rec}")
+    if report.get("file_hotspots"):
+        print("\nTop File Hotspots (reads + 2*edits):")
+        for h in report["file_hotspots"][:6]:
+            print(f"  - [{h['project']}] {h['name']}: score={h['hotspot_score']} (reads={h['reads']}, edits={h['edits']}, sessions={h['sessions']})")
+    if report.get("semantic_hits"):
+        print(f"\nSemantic RAG Matches for {args.semantic!r}:")
+        for hit in report["semantic_hits"]:
+            print(f"  - [{hit['score']:.3f}] [{hit['project']} | {hit['conversation_id'][:8]}] {hit['snippet'][:160]}")
     if report["query_hits"]:
         print(f"\nQuery Matches for {args.query!r}: {len(report['query_hits'])}")
         for hit in report["query_hits"][:10]:
